@@ -1,0 +1,272 @@
+/* ============================================================
+   Оболочка: стол, корпус смартфона, экран, слои.
+   На телефоне (узкий экран) корпус исчезает и тренажёр
+   занимает весь экран.
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--f-ui);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  background-color: var(--desk);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+img, svg { display: block; }
+[hidden] { display: none !important; }
+
+.ic { width: 20px; height: 20px; flex: none; }
+
+:focus { outline: none; }
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; margin: -1px;
+}
+
+/* ---------- Стол ---------- */
+
+.desk {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: 20px;
+}
+
+.desk-note { display: none; }
+
+@media (min-width: 1040px) and (min-height: 620px) {
+  .desk {
+    grid-template-columns: 300px auto;
+    justify-content: center;
+    column-gap: 72px;
+  }
+  .desk-note {
+    display: block;
+    align-self: center;
+    max-width: 300px;
+  }
+}
+
+.desk-brand {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 2.25rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin: 0 0 18px;
+  color: var(--ink);
+}
+.desk-brand::after {
+  /* штрих красной ручкой под названием */
+  content: "";
+  display: block;
+  width: 168px;
+  height: 10px;
+  margin-top: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 10'%3E%3Cpath d='M2 7 C 40 2, 90 3, 166 5' fill='none' stroke='%23D61F3C' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;
+}
+.desk-lead { font-size: 1.0625rem; line-height: 1.55; color: var(--ink-2); margin: 0 0 28px; }
+.desk-qr { display: flex; gap: 16px; align-items: center; margin-bottom: 28px; }
+.desk-qr-code {
+  width: 112px; height: 112px; flex: none;
+  background: #fff; padding: 8px; border-radius: 10px;
+  box-shadow: 0 1px 0 var(--rule), 0 8px 24px -14px rgba(26, 35, 64, .45);
+}
+.desk-qr-code svg { width: 100%; height: 100%; }
+.desk-qr p { margin: 0; font-size: var(--t-sm); color: var(--ink-2); }
+.desk-foot { font-size: var(--t-xs); color: var(--ink-3); margin: 0; }
+
+/* ---------- Корпус ----------
+   Обычный Android-смартфон: тонкая рамка, камера-«точка» в экране,
+   кнопки громкости и питания справа. Над корпусом — строка тренажёра
+   (номер ситуации и выход): она не часть телефона. */
+
+.device {
+  --tb-h: 48px;
+  --dh: min(830px, calc(100dvh - 40px - var(--tb-h)));
+  --dw: min(380px, calc(var(--dh) * 0.458));
+  width: calc(var(--dw) + 20px);
+  height: calc(var(--dh) + 20px + var(--tb-h));
+  flex: none;
+  position: relative;
+}
+@supports not (height: 100dvh) {
+  .device { --dh: min(830px, calc(100vh - 40px - var(--tb-h))); }
+}
+
+.device-body {
+  position: absolute; left: 0; right: 0; bottom: 0; top: var(--tb-h);
+  border-radius: 46px;
+  padding: 10px;
+  background: #1C1D20;
+  box-shadow:
+    0 0 0 1px #3B3D42 inset,
+    0 0 0 3px #111214 inset,
+    0 30px 60px -30px rgba(16, 22, 46, .5);
+}
+/* кнопки питания и громкости — обе справа, как у Android */
+.device-body::before, .device-body::after {
+  content: ""; position: absolute; right: -3px; width: 3px; border-radius: 0 2px 2px 0; background: #2B2D31;
+}
+.device-body::before { top: 170px; height: 54px; }
+.device-body::after { top: 250px; height: 96px; }
+
+.screen {
+  position: relative;
+  width: 100%; height: 100%;
+  border-radius: 36px;
+  overflow: hidden;
+  background: var(--paper);
+  isolation: isolate;
+  container-type: size;
+}
+
+/* ---------- Строка тренажёра над телефоном ---------- */
+
+.trainer-bar {
+  position: absolute; left: 0; right: 0; top: 0; height: var(--tb-h);
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 2px 8px 6px;
+  font-family: var(--f-ui); color: var(--ink);
+}
+.tb-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.tb-n { font-size: 12px; color: var(--ink-3); }
+.tb-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-btn {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  height: 34px; padding: 0 12px 0 9px; border: 0; border-radius: 17px;
+  background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule);
+  font-size: 13px; font-weight: 600;
+}
+.tb-btn:hover { box-shadow: inset 0 0 0 1px #AEBBD6; }
+.tb-btn .ic { width: 16px; height: 16px; }
+
+/* ---------- Статус-бар Android (только в рамке) ---------- */
+
+.statusbar {
+  position: absolute; z-index: 60; top: 0; left: 0; right: 0;
+  height: 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 2px 20px 0 22px;
+  font-family: var(--f-native);
+  font-size: 13.5px; font-weight: 500; letter-spacing: .01em;
+  color: var(--sb-color, #1F1F1F);
+  pointer-events: none;
+  transition: color .3s;
+  font-variant-numeric: tabular-nums;
+}
+.sb-cam {
+  position: absolute; left: 50%; top: 9px; margin-left: -6px;
+  width: 12px; height: 12px; border-radius: 50%; background: #0B0C0E;
+  box-shadow: 0 0 0 2px #17181B;
+}
+.sb-icons { display: flex; align-items: center; gap: 5px; }
+.sb-icons svg { fill: currentColor; }
+
+.screen[data-sb="light"] { --sb-color: #fff; }
+
+.nav-pill {
+  position: absolute; z-index: 70; bottom: 7px; left: 50%; margin-left: -54px;
+  width: 108px; height: 4px; border-radius: 2px; background: var(--pill-color, rgba(31, 31, 31, .55));
+  pointer-events: none;
+}
+.screen[data-sb="light"] .nav-pill { --pill-color: rgba(255, 255, 255, .7); }
+@media (prefers-color-scheme: dark) {
+  .screen[data-sb="page"] { --sb-color: #E4E9F5; }
+  .screen[data-sb="page"] .nav-pill { --pill-color: rgba(255, 255, 255, .6); }
+}
+
+/* ---------- Слои ---------- */
+
+.stage { position: absolute; inset: 0; z-index: 1; }
+
+.view {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  background: var(--paper);
+  --top-safe: 32px;   /* место под статус-бар */
+  --bottom-safe: 18px;/* место под полоску жестов */
+}
+.view.enter { animation: view-in calc(.32s * var(--speed)) var(--ease-out) both; }
+.view.enter-back { animation: view-in-back calc(.32s * var(--speed)) var(--ease-out) both; }
+.view.leave { animation: view-out calc(.22s * var(--speed)) ease-in both; pointer-events: none; }
+@keyframes view-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes view-in-back { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes view-out { to { opacity: 0; } }
+
+.overlay { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
+.overlay > * { pointer-events: auto; }
+
+.toasts {
+  position: absolute; z-index: 80; left: 12px; right: 12px; top: 40px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  max-width: 100%;
+  background: var(--ink); color: #fff;
+  border-radius: 14px; padding: 10px 14px;
+  font-size: var(--t-sm); line-height: 1.35;
+  box-shadow: 0 10px 30px -12px rgba(10, 14, 30, .6);
+  animation: toast-in calc(.25s * var(--speed)) var(--ease-out) both;
+  display: flex; gap: 10px; align-items: center;
+}
+.toast .ic { width: 18px; height: 18px; }
+.toast.out { animation: toast-out .2s ease-in both; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(-6px); } }
+
+.noscript { position: fixed; inset: auto 16px 16px; background: #fff; padding: 16px; border-radius: 12px; }
+
+/* ---------- Телефонный режим: без корпуса ---------- */
+
+@media (max-width: 540px), (max-height: 560px) {
+  body { background: var(--paper); }
+  .desk { padding: 0; display: block; }
+  .device { width: 100%; height: 100vh; height: 100dvh; display: flex; flex-direction: column; --tb-h: 0px; }
+  .trainer-bar {
+    position: relative; height: auto; flex: none;
+    padding: calc(env(safe-area-inset-top, 0px) + 6px) 10px 6px 14px;
+    background: var(--ink); color: #fff;
+  }
+  .trainer-bar .tb-n { color: rgba(255, 255, 255, .65); }
+  .trainer-bar .tb-btn { height: 30px; background: rgba(255, 255, 255, .12); color: #fff; box-shadow: none; }
+  .device-body { position: relative; inset: auto; flex: 1; min-height: 0; border-radius: 0; padding: 0; background: none; box-shadow: none; }
+  .device-body::before, .device-body::after { display: none; }
+  .screen { border-radius: 0; }
+  .statusbar, .nav-pill { display: none; }
+  .view {
+    --top-safe: env(safe-area-inset-top, 0px);
+    --bottom-safe: env(safe-area-inset-bottom, 0px);
+  }
+  .device:has(.trainer-bar:not([hidden])) .view { --top-safe: 0px; }
+  .toasts { top: calc(env(safe-area-inset-top, 0px) + 10px); }
+}
+
+#printable { display: none; }
+
+/* Заголовок получает фокус программно при смене экрана — рамка не нужна */
+[tabindex="-1"]:focus { outline: none; }
